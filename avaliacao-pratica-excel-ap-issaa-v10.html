@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avaliação Prática de Excel - AP v10 — Administração de Pessoal | ISSAA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #e8eaed;
+      --bg-card: #f8fafc;
+      --text-main: #2d3748;
+      --text-muted: #64748b;
+      --primary: #4c5347;
+      --primary-hover: #3d4339;
+      --border-color: #cbd5e1;
+      --accent-green: #166534;
+      --accent-gold: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Logo ISSAA */
+    .issaa-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .issaa-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .issaa-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #7f8778;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef1ec;
+      color: #a36a5e;
+      font-size: 20px;
+    }
+
+    .issaa-title-group {
+      text-align: left;
+    }
+
+    .issaa-title-group h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #4c5347;
+      line-height: 1;
+    }
+
+    .issaa-title-group span {
+      font-size: 7.5px;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .issaa-divider {
+      width: 32px;
+      height: 2px;
+      background-color: #4c5347;
+      margin-top: 12px;
+    }
+
+    /* Card Entrada Candidato */
+    .entry-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      padding: 36px 32px 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .entry-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .entry-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: #ffffff;
+      color: #1e293b;
+      transition: border-color 0.2s;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 8px 13px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .entry-footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .master-link {
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      text-decoration: underline;
+    }
+
+    .master-link:hover {
+      color: #1e293b;
+    }
+
+    .alert-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: var(--accent-green);
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Modal Login Master */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-box h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    .modal-box p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Dashboard Master */
+    .dashboard-container {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .dash-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .dash-topbar h2 {
+      font-size: 18px;
+      color: #1e293b;
+    }
+
+    .dash-connected {
+      font-size: 12px;
+      color: var(--accent-green);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Navegação por Abas do Dashboard */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(76, 83, 71, 0.25);
+    }
+
+    .tab-counter {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .tab-btn:not(.active) .tab-counter {
+      background: #ffffff;
+      color: #334155;
+    }
+
+    /* Grid de KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Grid de Gestão de Códigos */
+    .gestao-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .gestao-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Grid das Melhores Notas (Dashboard) */
+    .podium-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .candidate-score-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      position: relative;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .candidate-score-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .candidate-score-card.rank-1 {
+      border: 2px solid #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 42%);
+    }
+
+    .candidate-score-card.rank-2 {
+      border: 1.5px solid #94a3b8;
+    }
+
+    .candidate-score-card.rank-3 {
+      border: 1.5px solid #b45309;
+    }
+
+    .card-rank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+
+    .rank-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .rank-1 .rank-badge {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .score-pill {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent-green);
+      text-align: right;
+    }
+
+    .score-pill.reprovado {
+      color: var(--danger);
+    }
+
+    .score-sub-pct {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cand-card-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .cand-card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #16a34a;
+      border-radius: 999px;
+    }
+
+    .progress-bar-fill.reprovado {
+      background: #dc2626;
+    }
+
+    .cand-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11.5px;
+      color: #475569;
+    }
+
+    /* Painéis e Tabelas */
+    .panel-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .panel-header-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header-flex h3 {
+      font-size: 15px;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      background: #647062;
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-pendente {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-concluido {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .badge-aprovado {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .badge-reprovado {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Tela Prova Excel */
+    .exam-container {
+      width: 100%;
+      max-width: 980px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .excel-grid th {
+      background: #217346;
+      color: #fff;
+      text-align: center;
+      border: 1px solid #1b5e39;
+    }
+
+    .excel-grid td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+    }
+
+    .formula-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 5px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .formula-input:focus {
+      outline: none;
+      border-color: #217346;
+      background: #f0fdf4;
+    }
+
+    .cargo-destaque-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .cargo-destaque-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .cargo-destaque-card.auxiliar {
+      border-top: 4px solid #0284c7;
+    }
+
+    .cargo-destaque-card.assistente {
+      border-top: 4px solid #16a34a;
+    }
+
+    .cargo-destaque-card.analista {
+      border-top: 4px solid #d97706;
+    }
+
+    .btn-danger-sm {
+      padding: 4px 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: #fee2e2;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: ENTRADA DO CANDIDATO -->
+  <div id="view-entry" class="entry-card">
+    <div class="issaa-header">
+      <div class="issaa-brand">
+        <div class="issaa-emblem">❤</div>
+        <div class="issaa-title-group">
+          <h1>ISSAA</h1>
+          <span>Instituto de Saúde Social e Ambiental da Amazônia</span>
+        </div>
+      </div>
+      <div class="issaa-divider"></div>
+    </div>
+
+    <h2 class="entry-title">Avaliação Prática de Excel - AP<br>Administração de Pessoal</h2>
+    <p class="entry-subtitle">
+      Insira o código de acesso individual fornecido pela Administração de Pessoal.
+    </p>
+
+    <div class="form-group">
+      <label for="candidate-code">Código de Acesso do Candidato</label>
+      <input
+        type="text"
+        id="candidate-code"
+        class="code-input"
+        placeholder="EX.: XXXHFHFHF"
+        maxlength="12"
+        autocomplete="off"
+      />
+    </div>
+
+    <button id="btn-start-exam" class="btn-primary">Iniciar Avaliação</button>
+    <div id="entry-feedback" class="alert-msg hidden"></div>
+
+    <div class="entry-footer">
+      <div>
+        <strong>Administração de Pessoal •</strong><br>
+        ISSAA
+      </div>
+      <button id="btn-open-master" class="master-link">
+        Acesso Master (Administração de<br>Pessoal)
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN MASTER (SUPABASE AUTH) -->
+  <div id="modal-master-login" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="issaa-header" style="margin-bottom:14px;">
+        <div class="issaa-brand">
+          <div class="issaa-emblem">❤</div>
+          <div class="issaa-title-group">
+            <h1>ISSAA</h1>
+            <span>Instituto de Saúde Social e Ambiental da Amazônia</span>
+          </div>
+        </div>
+        <div class="issaa-divider"></div>
+      </div>
+
+      <h3 style="text-align:center;">Acesso Master — Administração de Pessoal</h3>
+      <p style="text-align:center;">Área restrita à equipe autorizada.</p>
+
+      <div class="form-group">
+        <label for="master-email">E-mail institucional</label>
+        <input type="email" id="master-email" class="input-field" placeholder="Digite seu e-mail institucional" autocomplete="username" />
+      </div>
+
+      <div class="form-group">
+        <label for="master-password">Senha</label>
+        <input type="password" id="master-password" class="input-field" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="btn-master-submit" class="btn-primary">Entrar no Sistema</button>
+        <button id="btn-master-cancel" class="btn-secondary" style="width:100%;">Cancelar</button>
+      </div>
+      <div id="master-login-feedback" class="alert-msg alert-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- TELA 2: DASHBOARD MASTER COM ABAS -->
+  <div id="view-dashboard" class="dashboard-container hidden">
+    <div class="issaa-header">
+      <div class="issaa-brand">
+        <div class="issaa-emblem">❤</div>
+        <div class="issaa-title-group">
+          <h1>ISSAA</h1>
+          <span>Instituto de Saúde Social e Ambiental da Amazônia</span>
+        </div>
+      </div>
+      <div class="issaa-divider"></div>
+    </div>
+
+    <div class="dash-topbar">
+      <div>
+        <h2>Gestão — Avaliação Prática de Excel - AP (Administração de Pessoal)</h2>
+        <div id="connected-user-label" class="dash-connected">Conectado como: —</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="btn-refresh-data" class="btn-secondary">Atualizar Dados</button>
+        <button id="btn-logout-master" class="btn-secondary">Sair (Modo Candidato)</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE ABAS -->
+    <div class="tabs-bar">
+      <button id="tab-btn-ranking" class="tab-btn active" onclick="alternarAba('ranking')">
+        Dashboard — Melhores Notas <span id="badge-count-concluidos" class="tab-counter">0</span>
+      </button>
+      <button id="tab-btn-vagas" class="tab-btn" onclick="alternarAba('vagas')">
+        Cadastro de Vagas <span id="badge-count-vagas" class="tab-counter">0</span>
+      </button>
+      <button id="tab-btn-codigos" class="tab-btn" onclick="alternarAba('codigos')">
+        Códigos e Candidatos <span id="badge-count-total" class="tab-counter">0</span>
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         ABA 1: DASHBOARD DAS MELHORES NOTAS EM GRID
+         ======================================================================= -->
+    <div id="tab-content-ranking">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total de Avaliados</div>
+          <div id="kpi-total" class="kpi-value">0</div>
+          <div class="kpi-sub">Provas concluídas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Média Geral (Escala 0 a 10)</div>
+          <div id="kpi-media" class="kpi-value">0,0</div>
+          <div class="kpi-sub">Nota de corte: 7,0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Melhor Nota Alcançada</div>
+          <div id="kpi-melhor" class="kpi-value">—</div>
+          <div id="kpi-melhor-nome" class="kpi-sub">Aguardando avaliações</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid #16a34a;">
+          <div class="kpi-label">Aprovados (Nota ≥ 7,0)</div>
+          <div id="kpi-aprovados" class="kpi-value" style="color:#166534;">0</div>
+          <div class="kpi-sub">Atingiram a nota mínima</div>
+        </div>
+        <div class="kpi-card" style="border-left: 4px solid #dc2626;">
+          <div class="kpi-label">Reprovados (Nota &lt; 7,0)</div>
+          <div id="kpi-reprovados" class="kpi-value" style="color:#991b1b;">0</div>
+          <div class="kpi-sub">Abaixo da nota 7,0</div>
+        </div>
+      </div>
+
+      <!-- Filtros do Grid de Melhores Notas -->
+      <div class="panel-box" style="margin-bottom:18px;">
+        <div class="panel-header-flex">
+          <h3>Filtro e Exportação — Melhores Notas (Critério: Nota ≥ 7,0 Aprovado | Nota &lt; 7,0 Reprovado)</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="btn-export-xlsx" class="btn-secondary">Exportar Excel (.xlsx)</button>
+            <button id="btn-export-pdf" class="btn-secondary">Exportar PDF</button>
+            <button id="btn-export-doc" class="btn-secondary">Exportar Word (.doc)</button>
+          </div>
+        </div>
+
+        <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:12.5px; font-weight:700; color:#1e293b; margin-bottom:10px;">
+            Seleção por Cargo — Melhores Notas por Função
+          </div>
+          <div id="destaques-cargo-grid" class="cargo-destaque-grid" style="margin-bottom:0;">
+            <div class="cargo-destaque-card auxiliar">
+              <div style="font-size:11px; font-weight:700; color:#0369a1; text-transform:uppercase;">1º Lugar • Auxiliar</div>
+              <div id="top-auxiliar-nome" style="font-size:15px; font-weight:700; color:#1e293b; margin:4px 0;">—</div>
+              <div id="top-auxiliar-info" style="font-size:12px; color:#64748b;">Aguardando conclusão</div>
+            </div>
+            <div class="cargo-destaque-card assistente">
+              <div style="font-size:11px; font-weight:700; color:#15803d; text-transform:uppercase;">1º Lugar • Assistente</div>
+              <div id="top-assistente-nome" style="font-size:15px; font-weight:700; color:#1e293b; margin:4px 0;">—</div>
+              <div id="top-assistente-info" style="font-size:12px; color:#64748b;">Aguardando conclusão</div>
+            </div>
+            <div class="cargo-destaque-card analista">
+              <div style="font-size:11px; font-weight:700; color:#b45309; text-transform:uppercase;">1º Lugar • Analista</div>
+              <div id="top-analista-nome" style="font-size:15px; font-weight:700; color:#1e293b; margin:4px 0;">—</div>
+              <div id="top-analista-info" style="font-size:12px; color:#64748b;">Aguardando conclusão</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Buscar Candidato ou Código</label>
+            <input type="text" id="filter-search" class="input-field" placeholder="Nome ou código..." />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Selecionar por Cargo / Perfil</label>
+            <select id="filter-perfil" class="input-field">
+              <option value="TODOS">Todos os Cargos</option>
+              <option value="Auxiliar">Auxiliar</option>
+              <option value="Assistente">Assistente</option>
+              <option value="Analista">Analista</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Filtrar por Vaga</label>
+            <select id="filter-vaga" class="input-field">
+              <option value="TODAS">Todas as Vagas</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Situação (Nota 7,0)</label>
+            <select id="filter-resultado" class="input-field">
+              <option value="TODOS">Todos (Aprovados e Reprovados)</option>
+              <option value="APROVADO">Somente Aprovados (Nota ≥ 7,0)</option>
+              <option value="REPROVADO">Somente Reprovados (Nota &lt; 7,0)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Nota Mínima (0 a 10)</label>
+            <select id="filter-nota" class="input-field">
+              <option value="0">Todas as notas (0,0 a 10,0)</option>
+              <option value="9">Nota 9,0 ou superior</option>
+              <option value="8">Nota 8,0 ou superior</option>
+              <option value="7">Nota 7,0 ou superior (Aprovados)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GRID DE CARDS DOS MELHORES CANDIDATOS -->
+        <h4 style="font-size:13px; color:#334155; margin-bottom:12px;">Cards de Desempenho (Ordenados pela Maior Nota)</h4>
+        <div id="podium-grid" class="podium-cards-grid">
+          <p style="font-size:13px; color:#64748b;">Nenhuma avaliação concluída ainda.</p>
+        </div>
+      </div>
+
+      <!-- TABELA DETALHADA DO RANKING -->
+      <div class="panel-box">
+        <div class="panel-header-flex">
+          <h3>Tabela Geral — Ranking Completo das Melhores Notas</h3>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="ranking-table">
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Nome do Candidato</th>
+                <th>Perfil</th>
+                <th>Vaga Destino</th>
+                <th>Acertos</th>
+                <th>Nota (0-10)</th>
+                <th>Aproveitamento</th>
+                <th>Situação</th>
+                <th>Código</th>
+                <th>Concluído em</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ranking">
+              <tr><td colspan="10" style="text-align:center; color:#64748b;">Nenhuma avaliação concluída ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         ABA 2: CADASTRO DE VAGAS
+         ======================================================================= -->
+    <div id="tab-content-vagas" class="hidden">
+      <div class="gestao-grid">
+        <div class="panel-box">
+          <h3 style="font-size:15px; margin-bottom:14px;">Cadastrar Nova Vaga</h3>
+          <div class="form-group">
+            <label for="new-vaga-titulo">Título / Nome da Vaga *</label>
+            <input type="text" id="new-vaga-titulo" class="input-field" placeholder="Ex.: Auxiliar de Administração de Pessoal" />
+          </div>
+          <div class="form-group">
+            <label for="new-vaga-cargo">Cargo / Perfil *</label>
+            <select id="new-vaga-cargo" class="input-field">
+              <option value="Auxiliar">Auxiliar</option>
+              <option value="Assistente">Assistente</option>
+              <option value="Analista">Analista</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-vaga-unidade">Unidade / Setor (Opcional)</label>
+            <input type="text" id="new-vaga-unidade" class="input-field" placeholder="Ex.: SEDE / Administração de Pessoal" />
+          </div>
+          <button id="btn-save-vaga" class="btn-primary">Incluir Vaga</button>
+          <div id="vaga-feedback" class="alert-msg hidden"></div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-header-flex">
+            <h3>Vagas Cadastradas</h3>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="filter-vagas-cargo" class="input-field" style="width:auto; padding:6px 10px; font-size:12px;">
+                <option value="TODOS">Todos os Cargos</option>
+                <option value="Auxiliar">Auxiliar</option>
+                <option value="Assistente">Assistente</option>
+                <option value="Analista">Analista</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto; max-height:480px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vaga</th>
+                  <th>Cargo</th>
+                  <th>Unidade / Setor</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vagas">
+                <tr><td colspan="4" style="text-align:center; color:#64748b;">Nenhuma vaga cadastrada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         ABA 3: CÓDIGOS E CANDIDATOS
+         ======================================================================= -->
+    <div id="tab-content-codigos" class="hidden">
+      <div class="gestao-grid">
+        <!-- Coluna Esquerda: Formulário de Geração -->
+        <div class="panel-box">
+          <h3 style="font-size:15px; margin-bottom:14px;">Gerar Novo Código de Acesso</h3>
+          <div class="form-group">
+            <label for="new-cand-name">Nome do Candidato *</label>
+            <input type="text" id="new-cand-name" class="input-field" placeholder="Ex.: Maria José" />
+          </div>
+          <div class="form-group">
+            <label for="new-cand-perfil">Cargo / Perfil da Prova *</label>
+            <select id="new-cand-perfil" class="input-field">
+              <option value="Auxiliar">Auxiliar</option>
+              <option value="Assistente">Assistente</option>
+              <option value="Analista">Analista</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-cand-vaga-select">Selecionar Vaga Cadastrada</label>
+            <select id="new-cand-vaga-select" class="input-field">
+              <option value="">— Selecione uma vaga ou digite abaixo —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-cand-vaga">Vaga Destino (Opcional)</label>
+            <input type="text" id="new-cand-vaga" class="input-field" placeholder="Ex.: Assistente de Administração de Pessoal" />
+          </div>
+          <button id="btn-generate-code" class="btn-primary">Gerar Código Individual</button>
+          <div id="dash-feedback" class="alert-msg hidden"></div>
+        </div>
+
+        <!-- Coluna Direita: Lista Completa de Códigos -->
+        <div class="panel-box">
+          <div class="panel-header-flex">
+            <h3>Códigos Gerados (Pendentes e Concluídos)</h3>
+            <span id="pendentes-resumo" class="badge badge-pendente">0 pendentes</span>
+          </div>
+          <div style="overflow-x:auto; max-height:480px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Candidato</th>
+                  <th>Perfil</th>
+                  <th>Vaga Destino</th>
+                  <th>Status</th>
+                  <th>Situação Final</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-codigos">
+                <tr><td colspan="7" style="text-align:center; color:#64748b;">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 3: PROVA PRÁTICA DE EXCEL DO CANDIDATO -->
+  <div id="view-exam" class="exam-container hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:18px;">
+      <div>
+        <h2 style="font-size:18px; color:#1e293b;">Avaliação Prática de Excel - AP — Administração de Pessoal</h2>
+        <p id="exam-candidate-info" style="font-size:12.5px; color:#64748b;">Candidato: —</p>
+      </div>
+      <span class="badge badge-pendente">Em Andamento</span>
+    </div>
+
+    <p style="font-size:13px; color:#334155; margin-bottom:14px;">
+      Preencha as fórmulas do Excel (iniciando com <strong>=</strong>) nas células solicitadas considerando a planilha de folha de pagamento abaixo:
+    </p>
+
+    <div style="overflow-x:auto; margin-bottom:20px;">
+      <table class="excel-grid">
+        <thead>
+          <tr>
+            <th>Linha / Coluna</th>
+            <th>A (Empregado)</th>
+            <th>B (Salário Base)</th>
+            <th>C (Horas Extras 50%)</th>
+            <th>D (Desconto INSS)</th>
+            <th>E (Salário Líquido)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:center; font-weight:700; background:#f1f5f9;">2</td>
+            <td>Ana Paula Silva</td>
+            <td>R$ 2.500,00</td>
+            <td>R$ 320,00</td>
+            <td>R$ 245,00</td>
+            <td>R$ 2.575,00</td>
+          </tr>
+          <tr>
+            <td style="text-align:center; font-weight:700; background:#f1f5f9;">3</td>
+            <td>Carlos Eduardo Lima</td>
+            <td>R$ 3.200,00</td>
+            <td>R$ 0,00</td>
+            <td>R$ 310,00</td>
+            <td>R$ 2.890,00</td>
+          </tr>
+          <tr>
+            <td style="text-align:center; font-weight:700; background:#f1f5f9;">4</td>
+            <td>Fernanda Souza</td>
+            <td>R$ 1.800,00</td>
+            <td>R$ 180,00</td>
+            <td>R$ 158,00</td>
+            <td>R$ 1.822,00</td>
+          </tr>
+          <tr>
+            <td style="text-align:center; font-weight:700; background:#f1f5f9;">5</td>
+            <td>João Pedro Santos</td>
+            <td>R$ 4.100,00</td>
+            <td>R$ 450,00</td>
+            <td>R$ 442,00</td>
+            <td>R$ 4.108,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="form-group">
+      <label>1. Fórmula na célula <strong>E2</strong> para calcular o Salário Líquido de Ana Paula (Salário Base + Horas Extras - Desconto INSS):</label>
+      <input type="text" id="q1" class="formula-input" placeholder="Ex.: =B2+C2-D2" />
+    </div>
+
+    <div class="form-group">
+      <label>2. Fórmula na célula <strong>B6</strong> para somar toda a coluna de Salário Base (de B2 até B5):</label>
+      <input type="text" id="q2" class="formula-input" placeholder="Ex.: =SOMA(B2:B5)" />
+    </div>
+
+    <div class="form-group">
+      <label>3. Fórmula na célula <strong>E6</strong> para calcular a média do Salário Líquido (de E2 até E5):</label>
+      <input type="text" id="q3" class="formula-input" placeholder="Ex.: =MÉDIA(E2:E5)" />
+    </div>
+
+    <div class="form-group">
+      <label>4. Fórmula condicional na célula <strong>F2</strong> para exibir "Com Hora Extra" se C2 for maior que 0, ou "Sem Hora Extra" caso contrário:</label>
+      <input type="text" id="q4" class="formula-input" placeholder='Ex.: =SE(C2>0;"Com Hora Extra";"Sem Hora Extra")' />
+    </div>
+
+    <div class="form-group">
+      <label>5. Fórmula na célula <strong>A6</strong> para contar quantos empregados possuem salário base acima de R$ 2.000,00 (intervalo B2:B5):</label>
+      <input type="text" id="q5" class="formula-input" placeholder='Ex.: =CONT.SE(B2:B5;">2000")' />
+    </div>
+
+    <button id="btn-submit-exam" class="btn-primary" style="margin-top:10px;">Finalizar e Enviar Avaliação</button>
+    <div id="exam-feedback" class="alert-msg hidden"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO SUPABASE E CONTROLE DE ACESSO ISSAA
+    // =========================================================================
+    const SUPABASE_URL = "https://shhgpzeqarubmhltcodl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3K6aSNkloIEHh3nLNq83Pg_aZkKh5KY";
+    const TABELA_AVALIACOES = "avaliacoes_issaa";
+    const NOTA_CORTE = 7.0; // Nota >= 7,0 = APROVADO | Nota < 7,0 = REPROVADO
+
+    const USUARIOS_AUTORIZADOS = [
+      "ssacramento@issaa.org.br",
+      "gestaorhissaa@issaa.org.br"
+    ];
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let candidatoAtual = null;
+    let listaRegistros = [];
+    let listaVagas = [];
+    const TABELA_VAGAS = "vagas_issaa";
+    const STORAGE_VAGAS_KEY = "issaa_vagas_cadastro_v8";
+
+    // Calcula nota na escala de 0 a 10 com base no percentual (0 a 100)
+    function calcularNotaEscala10(percentual) {
+      return Number((Number(percentual || 0) / 10).toFixed(1));
+    }
+
+    function formatarNotaBR(nota) {
+      return Number(nota || 0).toFixed(1).replace(".", ",");
+    }
+
+    function obterSituacaoAprovacao(percentual) {
+      const nota = calcularNotaEscala10(percentual);
+      return nota >= NOTA_CORTE ? "APROVADO" : "REPROVADO";
+    }
+
+    function mostrarTela(telaId) {
+      ["view-entry", "view-dashboard", "view-exam"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(telaId).classList.remove("hidden");
+    }
+
+    function alternarAba(aba) {
+      const isRanking = aba === "ranking";
+      const isVagas = aba === "vagas";
+      const isCodigos = aba === "codigos";
+
+      document.getElementById("tab-content-ranking").classList.toggle("hidden", !isRanking);
+      document.getElementById("tab-content-vagas").classList.toggle("hidden", !isVagas);
+      document.getElementById("tab-content-codigos").classList.toggle("hidden", !isCodigos);
+
+      document.getElementById("tab-btn-ranking").classList.toggle("active", isRanking);
+      document.getElementById("tab-btn-vagas").classList.toggle("active", isVagas);
+      document.getElementById("tab-btn-codigos").classList.toggle("active", isCodigos);
+    }
+
+    function mostrarMensagem(elId, texto, tipo = "error") {
+      const el = document.getElementById(elId);
+      el.textContent = texto;
+      el.className = `alert-msg ${tipo === "success" ? "alert-success" : "alert-error"}`;
+      el.classList.remove("hidden");
+    }
+
+    function copiarCodigo(codigo) {
+      navigator.clipboard.writeText(codigo);
+      mostrarMensagem("dash-feedback", `Código ${codigo} copiado para a área de transferência!`, "success");
+    }
+
+    // =========================================================================
+    // VERIFICAÇÃO DE USUÁRIO AUTORIZADO NO SUPABASE AUTH
+    // =========================================================================
+    async function verificarUsuarioSupabase() {
+      const { data: { user }, error } = await supabaseClient.auth.getUser();
+      if (error || !user || !user.email) {
+        return { autorizado: false, email: null };
+      }
+      const emailNormalizado = user.email.trim().toLowerCase();
+      const autorizado = USUARIOS_AUTORIZADOS.includes(emailNormalizado);
+      return { autorizado, email: emailNormalizado };
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const status = await verificarUsuarioSupabase();
+      if (status.autorizado) {
+        document.getElementById("connected-user-label").textContent = `Conectado como: ${status.email}`;
+        mostrarTela("view-dashboard");
+        await carregarDadosDashboard();
+      }
+    });
+
+    document.getElementById("btn-open-master").addEventListener("click", async () => {
+      const status = await verificarUsuarioSupabase();
+      if (status.autorizado) {
+        document.getElementById("connected-user-label").textContent = `Conectado como: ${status.email}`;
+        mostrarTela("view-dashboard");
+        await carregarDadosDashboard();
+      } else {
+        document.getElementById("master-login-feedback").classList.add("hidden");
+        document.getElementById("modal-master-login").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-master-cancel").addEventListener("click", () => {
+      document.getElementById("modal-master-login").classList.add("hidden");
+    });
+
+    document.getElementById("btn-master-submit").addEventListener("click", async () => {
+      const email = document.getElementById("master-email").value.trim().toLowerCase();
+      const password = document.getElementById("master-password").value;
+
+      if (!USUARIOS_AUTORIZADOS.includes(email)) {
+        mostrarMensagem("master-login-feedback", "Acesso negado: e-mail não autorizado pela Administração de Pessoal.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      if (error || !data.user) {
+        mostrarMensagem("master-login-feedback", "Falha na autenticação: verifique suas credenciais institucionais.");
+        return;
+      }
+
+      document.getElementById("modal-master-login").classList.add("hidden");
+      document.getElementById("connected-user-label").textContent = `Conectado como: ${email}`;
+      mostrarTela("view-dashboard");
+      await carregarDadosDashboard();
+    });
+
+    document.getElementById("btn-logout-master").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      mostrarTela("view-entry");
+    });
+
+    // =========================================================================
+    // DASHBOARD MASTER: GERAR CÓDIGO E RENDERIZAR ABAS
+    // =========================================================================
+    function gerarCodigoAleatorio(tamanho = 9) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < tamanho; i++) {
+        res += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return res;
+    }
+
+    document.getElementById("btn-generate-code").addEventListener("click", async () => {
+      const statusAuth = await verificarUsuarioSupabase();
+      if (!statusAuth.autorizado) {
+        mostrarMensagem("dash-feedback", "Sessão expirada ou usuário não autorizado.");
+        return;
+      }
+
+      const nome = document.getElementById("new-cand-name").value.trim();
+      const perfil = document.getElementById("new-cand-perfil").value;
+      const vaga = document.getElementById("new-cand-vaga").value.trim();
+
+      if (!nome) {
+        mostrarMensagem("dash-feedback", "Informe o nome do candidato.");
+        return;
+      }
+
+      const codigo = gerarCodigoAleatorio(9);
+
+      const { error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .insert([{
+          codigo: codigo,
+          codigo_convite: codigo,
+          candidato_nome: nome,
+          nome_completo: nome,
+          perfil: perfil,
+          vaga_destino: vaga || "Administração de Pessoal",
+          status: "PENDENTE",
+          acertos: 0,
+          percentual: 0,
+          criado_por: statusAuth.email
+        }]);
+
+      if (error) {
+        mostrarMensagem("dash-feedback", "Erro ao salvar código no Supabase: " + error.message);
+        return;
+      }
+
+      document.getElementById("new-cand-name").value = "";
+      document.getElementById("new-cand-vaga").value = "";
+      mostrarMensagem("dash-feedback", `Código ${codigo} gerado com sucesso para ${nome}!`, "success");
+      await carregarDadosDashboard();
+    });
+
+    document.getElementById("btn-refresh-data").addEventListener("click", carregarDadosDashboard);
+
+    // Eventos de filtro da Aba 1
+    ["filter-search", "filter-resultado", "filter-perfil", "filter-vaga", "filter-nota"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => renderizarAbaMelhoresNotas(listaRegistros));
+      document.getElementById(id).addEventListener("change", () => renderizarAbaMelhoresNotas(listaRegistros));
+    });
+
+    document.getElementById("filter-vagas-cargo").addEventListener("change", () => renderizarAbaVagas(listaVagas));
+
+    document.getElementById("new-cand-vaga-select").addEventListener("change", (e) => {
+      if (e.target.value) {
+        document.getElementById("new-cand-vaga").value = e.target.value;
+      }
+    });
+
+    async function carregarVagas() {
+      let vagasCarregadas = [];
+      try {
+        const { data, error } = await supabaseClient
+          .from(TABELA_VAGAS)
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          vagasCarregadas = data;
+        }
+      } catch (_) {}
+
+      if (vagasCarregadas.length === 0) {
+        try {
+          const raw = localStorage.getItem(STORAGE_VAGAS_KEY);
+          if (raw) vagasCarregadas = JSON.parse(raw);
+        } catch (_) {}
+      }
+
+      listaVagas = vagasCarregadas;
+      renderizarAbaVagas(listaVagas);
+      atualizarSelectsVagas();
+    }
+
+    function salvarVagasLocal(vagas) {
+      localStorage.setItem(STORAGE_VAGAS_KEY, JSON.stringify(vagas));
+    }
+
+    document.getElementById("btn-save-vaga").addEventListener("click", async () => {
+      const titulo = document.getElementById("new-vaga-titulo").value.trim();
+      const cargo = document.getElementById("new-vaga-cargo").value;
+      const unidade = document.getElementById("new-vaga-unidade").value.trim();
+
+      if (!titulo) {
+        mostrarMensagem("vaga-feedback", "Informe o título da vaga.");
+        return;
+      }
+
+      const novaVaga = {
+        id: "vaga_" + Date.now(),
+        titulo,
+        cargo,
+        unidade: unidade || "Administração de Pessoal",
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        const { error } = await supabaseClient.from(TABELA_VAGAS).insert([{
+          titulo,
+          cargo,
+          unidade: unidade || "Administração de Pessoal"
+        }]);
+        if (error) {
+          listaVagas = [novaVaga, ...listaVagas];
+          salvarVagasLocal(listaVagas);
+        }
+      } catch (_) {
+        listaVagas = [novaVaga, ...listaVagas];
+        salvarVagasLocal(listaVagas);
+      }
+
+      document.getElementById("new-vaga-titulo").value = "";
+      document.getElementById("new-vaga-unidade").value = "";
+      mostrarMensagem("vaga-feedback", `Vaga "${titulo}" (${cargo}) incluída com sucesso!`, "success");
+      await carregarVagas();
+    });
+
+    async function excluirVaga(idOuTitulo) {
+      if (!confirm("Deseja realmente excluir esta vaga?")) return;
+      try {
+        await supabaseClient.from(TABELA_VAGAS).delete().eq("id", idOuTitulo);
+      } catch (_) {}
+
+      listaVagas = listaVagas.filter(v => String(v.id) !== String(idOuTitulo) && v.titulo !== idOuTitulo);
+      salvarVagasLocal(listaVagas);
+      renderizarAbaVagas(listaVagas);
+      atualizarSelectsVagas();
+      mostrarMensagem("vaga-feedback", "Vaga excluída.", "success");
+    }
+
+    async function excluirRegistroAvaliacao(codigo) {
+      if (!confirm(`Deseja realmente excluir o registro do código ${codigo}?`)) return;
+
+      const { error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .delete()
+        .eq("codigo", codigo);
+
+      if (error) {
+        mostrarMensagem("dash-feedback", "Erro ao excluir registro: " + error.message);
+        return;
+      }
+
+      mostrarMensagem("dash-feedback", `Registro ${codigo} excluído com sucesso.`, "success");
+      await carregarDadosDashboard();
+    }
+
+    function renderizarAbaVagas(vagas) {
+      const cargoFiltro = document.getElementById("filter-vagas-cargo").value;
+      const filtradas = vagas.filter(v => cargoFiltro === "TODOS" || v.cargo === cargoFiltro);
+      document.getElementById("badge-count-vagas").textContent = vagas.length;
+
+      const tbody = document.getElementById("tbody-vagas");
+      if (filtradas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">Nenhuma vaga cadastrada para este filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtradas.map(v => `
+        <tr>
+          <td><strong>${v.titulo}</strong></td>
+          <td><span class="badge badge-concluido">${v.cargo}</span></td>
+          <td>${v.unidade || "—"}</td>
+          <td>
+            <button class="btn-danger-sm" onclick="excluirVaga('${String(v.id || v.titulo).replace(/'/g, "")}')">Excluir</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function atualizarSelectsVagas() {
+      const selectCadastro = document.getElementById("new-cand-vaga-select");
+      const selectFiltro = document.getElementById("filter-vaga");
+      const vagasUnicas = [...new Set([
+        ...listaVagas.map(v => v.titulo),
+        ...listaRegistros.map(r => r.vaga_destino).filter(Boolean)
+      ])];
+
+      selectCadastro.innerHTML = `<option value="">— Selecione uma vaga ou digite abaixo —</option>` +
+        listaVagas.map(v => `<option value="${v.titulo}">${v.titulo} (${v.cargo})</option>`).join("");
+
+      const valorAtualFiltro = selectFiltro.value;
+      selectFiltro.innerHTML = `<option value="TODAS">Todas as Vagas</option>` +
+        vagasUnicas.map(v => `<option value="${v}">${v}</option>`).join("");
+      if (vagasUnicas.includes(valorAtualFiltro)) {
+        selectFiltro.value = valorAtualFiltro;
+      }
+    }
+
+    async function carregarDadosDashboard() {
+      const { data, error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        mostrarMensagem("dash-feedback", "Erro ao carregar registros: " + error.message);
+        return;
+      }
+
+      listaRegistros = data || [];
+      await carregarVagas();
+      renderizarAbaMelhoresNotas(listaRegistros);
+      renderizarAbaCodigos(listaRegistros);
+    }
+
+    function atualizarDestaquesPorCargo(concluidos) {
+      const cargos = [
+        { key: "Auxiliar", nomeId: "top-auxiliar-nome", infoId: "top-auxiliar-info" },
+        { key: "Assistente", nomeId: "top-assistente-nome", infoId: "top-assistente-info" },
+        { key: "Analista", nomeId: "top-analista-nome", infoId: "top-analista-info" }
+      ];
+
+      cargos.forEach(c => {
+        const doCargo = concluidos
+          .filter(r => (r.perfil || "").toLowerCase() === c.key.toLowerCase())
+          .sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0));
+
+        if (doCargo.length > 0) {
+          const top = doCargo[0];
+          const nota = calcularNotaEscala10(top.percentual);
+          const situacao = nota >= NOTA_CORTE ? "APROVADO" : "REPROVADO";
+          document.getElementById(c.nomeId).textContent = `${top.candidato_nome} — Nota ${formatarNotaBR(nota)}`;
+          document.getElementById(c.infoId).textContent = `${situacao} • ${top.percentual}% (${top.acertos}/5) • ${top.vaga_destino || c.key}`;
+        } else {
+          document.getElementById(c.nomeId).textContent = "—";
+          document.getElementById(c.infoId).textContent = `Sem avaliados em ${c.key}`;
+        }
+      });
+    }
+
+    function renderizarAbaMelhoresNotas(registros) {
+      const concluidos = registros.filter(r => r.status === "CONCLUIDO");
+      document.getElementById("badge-count-concluidos").textContent = concluidos.length;
+      atualizarDestaquesPorCargo(concluidos);
+
+      // KPIs Gerais
+      document.getElementById("kpi-total").textContent = concluidos.length;
+      if (concluidos.length > 0) {
+        const ordenadosGeral = [...concluidos].sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0));
+        const somaNotas = concluidos.reduce((acc, r) => acc + calcularNotaEscala10(r.percentual), 0);
+        const mediaNota = somaNotas / concluidos.length;
+        const melhorNota = calcularNotaEscala10(ordenadosGeral[0].percentual);
+        const aprovados = concluidos.filter(r => calcularNotaEscala10(r.percentual) >= NOTA_CORTE).length;
+        const reprovados = concluidos.length - aprovados;
+
+        document.getElementById("kpi-media").textContent = formatarNotaBR(mediaNota);
+        document.getElementById("kpi-melhor").textContent = formatarNotaBR(melhorNota);
+        document.getElementById("kpi-melhor-nome").textContent = `${ordenadosGeral[0].candidato_nome} (${ordenadosGeral[0].percentual}%)`;
+        document.getElementById("kpi-aprovados").textContent = aprovados;
+        document.getElementById("kpi-reprovados").textContent = reprovados;
+      } else {
+        document.getElementById("kpi-media").textContent = "0,0";
+        document.getElementById("kpi-melhor").textContent = "—";
+        document.getElementById("kpi-melhor-nome").textContent = "Aguardando avaliações";
+        document.getElementById("kpi-aprovados").textContent = "0";
+        document.getElementById("kpi-reprovados").textContent = "0";
+      }
+
+      // Aplicar Filtros
+      const termo = document.getElementById("filter-search").value.trim().toLowerCase();
+      const resultadoFiltro = document.getElementById("filter-resultado").value;
+      const perfilFiltro = document.getElementById("filter-perfil").value;
+      const vagaFiltro = document.getElementById("filter-vaga").value;
+      const notaMin = Number(document.getElementById("filter-nota").value || 0);
+
+      const rankingFiltrado = concluidos
+        .filter(r => {
+          const nota = calcularNotaEscala10(r.percentual);
+          const situacao = obterSituacaoAprovacao(r.percentual);
+
+          const matchTexto =
+            !termo ||
+            (r.candidato_nome || r.nome_completo || "").toLowerCase().includes(termo) ||
+            (r.vaga_destino || "").toLowerCase().includes(termo) ||
+            ((r.codigo || r.codigo_convite) || "").toLowerCase().includes(termo);
+          const matchResultado = resultadoFiltro === "TODOS" || situacao === resultadoFiltro;
+          const matchPerfil = perfilFiltro === "TODOS" || (r.perfil || "").toLowerCase() === perfilFiltro.toLowerCase();
+          const matchVaga = vagaFiltro === "TODAS" || (r.vaga_destino || "") === vagaFiltro;
+          const matchNota = nota >= notaMin;
+          return matchTexto && matchResultado && matchPerfil && matchVaga && matchNota;
+        })
+        .sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0));
+
+      const podiumGrid = document.getElementById("podium-grid");
+      const tbodyRanking = document.getElementById("tbody-ranking");
+
+      if (rankingFiltrado.length === 0) {
+        podiumGrid.innerHTML = `<p style="font-size:13px; color:#64748b;">Nenhum candidato concluído encontrado com os filtros selecionados.</p>`;
+        tbodyRanking.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b;">Nenhuma avaliação concluída encontrada.</td></tr>`;
+        return;
+      }
+
+      // Renderiza Grid de Cards
+      podiumGrid.innerHTML = rankingFiltrado.map((r, idx) => {
+        const pos = idx + 1;
+        const rankClass = pos <= 3 ? `rank-${pos}` : "";
+        const pct = Number(r.percentual || 0);
+        const nota = calcularNotaEscala10(pct);
+        const aprovado = nota >= NOTA_CORTE;
+        const situacaoTexto = aprovado ? "APROVADO" : "REPROVADO";
+        const badgeSituacaoClass = aprovado ? "badge-aprovado" : "badge-reprovado";
+        const dataFmt = r.concluido_em ? new Date(r.concluido_em).toLocaleDateString("pt-BR") : "—";
+
+        return `
+          <div class="candidate-score-card ${rankClass}">
+            <div>
+              <div class="card-rank-header">
+                <div>
+                  <span class="rank-badge">${pos}º Lugar</span>
+                  <span class="badge ${badgeSituacaoClass}" style="margin-left:4px;">${situacaoTexto}</span>
+                </div>
+                <div class="score-pill ${aprovado ? "" : "reprovado"}">
+                  Nota ${formatarNotaBR(nota)}
+                  <span class="score-sub-pct">${pct}% de acertos</span>
+                </div>
+              </div>
+              <div class="cand-card-name">${(r.candidato_nome || r.nome_completo)}</div>
+              <div class="cand-card-meta">
+                <strong>Cargo:</strong> ${r.perfil}<br>
+                <strong>Vaga:</strong> ${r.vaga_destino || "Administração de Pessoal"}
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill ${aprovado ? "" : "reprovado"}" style="width:${pct}%;"></div>
+              </div>
+            </div>
+            <div class="cand-card-footer">
+              <span><strong>Acertos:</strong> ${r.acertos}/5</span>
+              <span>Cód: ${(r.codigo || r.codigo_convite)} • ${dataFmt}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Renderiza Tabela Geral
+      tbodyRanking.innerHTML = rankingFiltrado.map((r, idx) => {
+        const pct = Number(r.percentual || 0);
+        const nota = calcularNotaEscala10(pct);
+        const aprovado = nota >= NOTA_CORTE;
+        const situacaoTexto = aprovado ? "APROVADO" : "REPROVADO";
+        const badgeSituacaoClass = aprovado ? "badge-aprovado" : "badge-reprovado";
+
+        return `
+          <tr>
+            <td><strong>${idx + 1}º</strong></td>
+            <td><strong>${(r.candidato_nome || r.nome_completo)}</strong></td>
+            <td>${r.perfil}</td>
+            <td>${r.vaga_destino || "—"}</td>
+            <td>${r.acertos}/5</td>
+            <td><strong>${formatarNotaBR(nota)}</strong></td>
+            <td>${pct}%</td>
+            <td><span class="badge ${badgeSituacaoClass}">${situacaoTexto}</span></td>
+            <td>${(r.codigo || r.codigo_convite)}</td>
+            <td>${r.concluido_em ? new Date(r.concluido_em).toLocaleString("pt-BR") : "—"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderizarAbaCodigos(registros) {
+      const pendentes = registros.filter(r => r.status !== "CONCLUIDO");
+      document.getElementById("badge-count-total").textContent = registros.length;
+      document.getElementById("pendentes-resumo").textContent = `${pendentes.length} pendentes`;
+
+      const tbodyCodigos = document.getElementById("tbody-codigos");
+      if (registros.length === 0) {
+        tbodyCodigos.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Nenhum código gerado ainda.</td></tr>`;
+        return;
+      }
+
+      tbodyCodigos.innerHTML = registros.map(r => {
+        const cod = (r.codigo || r.codigo_convite);
+        let situacaoHtml = `<span style="color:#64748b;">Aguardando prova</span>`;
+        if (r.status === "CONCLUIDO") {
+          const nota = calcularNotaEscala10(r.percentual);
+          const aprovado = nota >= NOTA_CORTE;
+          situacaoHtml = `<span class="badge ${aprovado ? "badge-aprovado" : "badge-reprovado"}">${aprovado ? "APROVADO" : "REPROVADO"} (${formatarNotaBR(nota)})</span>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${cod}</strong></td>
+            <td>${(r.candidato_nome || r.nome_completo) || "—"}</td>
+            <td>${(r.perfil || "—").toUpperCase()}</td>
+            <td>${r.vaga_destino || "—"}</td>
+            <td><span class="badge ${r.status === "CONCLUIDO" ? "badge-concluido" : "badge-pendente"}">${r.status || "PENDENTE"}</span></td>
+            <td>${situacaoHtml}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn-secondary" style="padding:4px 8px; font-size:11px;" onclick="copiarCodigo('${cod}')">Copiar</button>
+              <button class="btn-danger-sm" onclick="excluirRegistroAvaliacao('${cod}')">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Exportações incluindo Nota (0-10) e Situação (APROVADO / REPROVADO)
+    document.getElementById("btn-export-xlsx").addEventListener("click", () => {
+      const concluidos = listaRegistros
+        .filter(r => r.status === "CONCLUIDO")
+        .sort((a, b) => Number(b.percentual || 0) - Number(a.percentual || 0))
+        .map((r, idx) => {
+          const nota = calcularNotaEscala10(r.percentual);
+          return {
+            Posicao: idx + 1,
+            Candidato: (r.candidato_nome || r.nome_completo),
+            Perfil: r.perfil,
+            Vaga_Destino: r.vaga_destino || "Administração de Pessoal",
+            Acertos: `${r.acertos}/5`,
+            Nota_0_a_10: nota,
+            Aproveitamento_Pct: `${r.percentual}%`,
+            Situacao: nota >= NOTA_CORTE ? "APROVADO" : "REPROVADO",
+            Codigo: (r.codigo || r.codigo_convite),
+            Concluido_Em: r.concluido_em ? new Date(r.concluido_em).toLocaleString("pt-BR") : ""
+          };
+        });
+
+      const ws = XLSX.utils.json_to_sheet(concluidos);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Melhores_Notas_AP");
+      XLSX.writeFile(wb, "Ranking_Melhores_Notas_Excel_AP_ISSAA.xlsx");
+    });
+
+    document.getElementById("btn-export-pdf").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btn-export-doc").addEventListener("click", () => {
+      const htmlTable = document.getElementById("ranking-table").outerHTML;
+      const blob = new Blob(["﻿", `<h2>Ranking Melhores Notas — Avaliação Prática de Excel - AP (ISSAA)</h2>${htmlTable}`], {
+        type: "application/msword"
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Ranking_Melhores_Notas_Excel_AP_ISSAA.doc";
+      link.click();
+    });
+
+    // =========================================================================
+    // FLUXO DO CANDIDATO: VALIDAR CÓDIGO E CORRIGIR FÓRMULAS
+    // =========================================================================
+    document.getElementById("candidate-code").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    });
+
+    document.getElementById("btn-start-exam").addEventListener("click", async () => {
+      const codigo = document.getElementById("candidate-code").value.trim().toUpperCase();
+      if (!codigo) {
+        mostrarMensagem("entry-feedback", "Digite o código de acesso individual fornecido pela Administração de Pessoal.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .select("codigo, candidato_nome, perfil, status")
+        .eq("codigo", codigo)
+        .maybeSingle();
+
+      if (error || !data) {
+        mostrarMensagem("entry-feedback", "Código inválido ou não encontrado. Verifique com a Administração de Pessoal.");
+        return;
+      }
+
+      if (data.status === "CONCLUIDO") {
+        mostrarMensagem("entry-feedback", "Este código de avaliação já foi utilizado e finalizado.");
+        return;
+      }
+
+      candidatoAtual = data;
+      document.getElementById("exam-candidate-info").textContent =
+        `Candidato: ${data.candidato_nome} | Perfil: ${data.perfil} | Código: ${data.codigo}`;
+      mostrarTela("view-exam");
+    });
+
+    function normalizarFormula(str) {
+      return (str || "").trim().toUpperCase().replace(/\s+/g, "");
+    }
+
+    document.getElementById("btn-submit-exam").addEventListener("click", async () => {
+      if (!candidatoAtual) return;
+
+      const r1 = normalizarFormula(document.getElementById("q1").value);
+      const r2 = normalizarFormula(document.getElementById("q2").value);
+      const r3 = normalizarFormula(document.getElementById("q3").value);
+      const r4 = normalizarFormula(document.getElementById("q4").value);
+      const r5 = normalizarFormula(document.getElementById("q5").value);
+
+      let acertos = 0;
+
+      if (["=B2+C2-D2", "=SOMA(B2:C2)-D2", "=SUM(B2:C2)-D2"].includes(r1)) acertos++;
+      if (["=SOMA(B2:B5)", "=SUM(B2:B5)"].includes(r2)) acertos++;
+      if (["=MÉDIA(E2:E5)", "=MEDIA(E2:E5)", "=AVERAGE(E2:E5)"].includes(r3)) acertos++;
+      if (r4.startsWith("=SE(C2>0;") || r4.startsWith("=IF(C2>0;")) acertos++;
+      if (r5.startsWith("=CONT.SE(B2:B5;") || r5.startsWith("=COUNTIF(B2:B5;")) acertos++;
+
+      const percentual = Math.round((acertos / 5) * 100);
+
+      const { error } = await supabaseClient
+        .from(TABELA_AVALIACOES)
+        .update({
+          status: "CONCLUIDO",
+          acertos: acertos,
+          percentual: percentual,
+          concluido_em: new Date().toISOString()
+        })
+        .eq("codigo", candidatoAtual.codigo);
+
+      if (error) {
+        mostrarMensagem("exam-feedback", "Erro ao enviar avaliação: " + error.message);
+        return;
+      }
+
+      // Bloqueia e limpa os campos da prova para impedir visualização posterior
+      ["q1", "q2", "q3", "q4", "q5"].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = "";
+        el.disabled = true;
+      });
+      document.getElementById("btn-submit-exam").disabled = true;
+      candidatoAtual = null;
+
+      // Exibe tela exclusiva de encerramento institucional SEM nota, acertos ou status (visível apenas no Acesso Master)
+      document.getElementById("view-exam").innerHTML = `
+        <div style="text-align:center; padding: 36px 20px;">
+          <div class="issaa-header">
+            <div class="issaa-brand">
+              <div class="issaa-emblem">❤</div>
+              <div class="issaa-title-group">
+                <h1>ISSAA</h1>
+                <span>Instituto de Saúde Social e Ambiental da Amazônia</span>
+              </div>
+            </div>
+            <div class="issaa-divider"></div>
+          </div>
+
+          <div style="width:56px; height:56px; border-radius:50%; background:#dcfce7; color:#166534; display:flex; align-items:center; justify-content:center; font-size:28px; margin: 16px auto;">✓</div>
+          <h2 style="font-size:20px; color:#1e293b; margin-bottom:10px;">Avaliação Encerrada e Enviada com Sucesso!</h2>
+          <p style="font-size:13.5px; color:#475569; max-width:520px; margin: 0 auto 16px; line-height:1.5;">
+            Suas respostas da <strong>Avaliação Prática de Excel - AP</strong> foram registradas com segurança no sistema do <strong>ISSAA</strong>.
+          </p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px 18px; max-width:480px; margin: 0 auto 24px; font-size:12.5px; color:#334155;">
+            A correção e o resultado final são de acesso exclusivo da <strong>Administração de Pessoal</strong>, que entrará em contato conforme as etapas do processo seletivo.
+          </div>
+          <button onclick="window.location.reload()" class="btn-primary" style="max-width:260px;">Concluir e Sair</button>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
